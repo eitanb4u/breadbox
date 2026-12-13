@@ -1,0 +1,99 @@
+name: Build APK
+
+# Publishing a GitHub release (tag like v1.2.0) builds a signed APK and attaches it.
+# "Run workflow" by hand builds the same APK as a downloadable artifact (no release).
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install
+        run: npm ci
+
+      - name: Check (setup script in sync, types, database rules)
+        run: npm run check
+
+      - name: Version from the release tag
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const v = process.env.TAG.replace(/^v/, "");
+            const m = v.match(/^(\d+)\.(\d+)\.(\d+)$/);
+            if (!m) { console.error("Tag must look like v1.2.3, got " + process.env.TAG); process.exit(1); }
+            const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            app.expo.version = v;
+            app.expo.android.versionCode = (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]);
+            fs.writeFileSync("app.json", JSON.stringify(app, null, 2));
+            console.log("version", v, "versionCode", app.expo.android.versionCode);
+          '
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.BREADBOX_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "Missing BREADBOX_KEYSTORE_BASE64 secret"; exit 1; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/breadbox-upload.keystore"
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+        env:
+          NODE_ENV: production
+
+      - name: Build signed release APK
+        working-directory: android
+        env:
+          NODE_ENV: production
+          BREADBOX_KEYSTORE_PATH: ${{ runner.temp }}/breadbox-upload.keystore
+          BREADBOX_KEYSTORE_PASSWORD: ${{ secrets.BREADBOX_KEYSTORE_PASSWORD }}
+          BREADBOX_KEY_ALIAS: ${{ secrets.BREADBOX_KEY_ALIAS }}
+          BREADBOX_KEY_PASSWORD: ${{ secrets.BREADBOX_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+
+      - name: Name the APK
+        id: apk
+        run: |
+          name="breadbox-${{ github.event.release.tag_name || format('build-{0}', github.run_number) }}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$name"
+          echo "file=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.apk.outputs.file }}" --clobber
+
+      - name: Upload as artifact
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.file }}
+          path: ${{ steps.apk.outputs.file }}
