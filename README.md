@@ -90,6 +90,8 @@ npm run embed-sql      # after editing supabase/setup.sql
 node scripts/make-icons.mjs   # regenerate the app icons
 ```
 
+**Building on Windows:** the native C++ build creates very long paths. Turn on long paths (admin PowerShell: `New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force`), install a newer CMake with `sdkmanager "cmake;4.1.2"` (its ninja understands long paths), and add `cmake.dir=C:/Users/<you>/AppData/Local/Android/Sdk/cmake/4.1.2` to `android/local.properties`.
+
 Releases: publishing a GitHub release with a tag like `v1.2.0` makes GitHub Actions build a signed APK and attach it to the release (`.github/workflows/release-apk.yml`). Signing secrets: `BREADBOX_KEYSTORE_BASE64`, `BREADBOX_KEYSTORE_PASSWORD`, `BREADBOX_KEY_ALIAS`, `BREADBOX_KEY_PASSWORD`.
 
 ## License
