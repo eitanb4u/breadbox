@@ -1,6 +1,6 @@
 # Breadbox — Product & Technical Spec
 
-> Status: **draft for approval** (2026-12-14). Source of truth for v1. Update this file when a decision changes.
+> Status: **v1.0.0** (approved 2026-12-14, tested on a phone 2026-12-20). Source of truth for v1. Update this file when a decision changes.
 
 ## 1. What Breadbox is
 
@@ -25,7 +25,7 @@ Public, open source (MIT), Android only, APK on GitHub Releases: `github.com/eit
 1. Create a free Supabase project (guided, with screenshots/links).
 2. Run the Breadbox setup SQL in the Supabase SQL editor (copy button in the app; file in repo: `supabase/setup.sql`).
 3. Paste the project URL and publishable (anon) key into the app.
-4. Create a one-time account (email + password) **inside their own Supabase project**. This only locks their own database so the public key alone can't read or change it. It has nothing to do with the app's author. The wizard then tells them to turn off new sign-ups in Supabase so nobody else can register to their project.
+4. Create a one-time account (email + password) **inside their own Supabase project**. This only locks their own database so the public key alone can't read or change it. It has nothing to do with the app's author. The setup script adds a database trigger that refuses every sign-up after this first account, so nobody else can register to their project (sign-ups must stay switched on in Supabase until that first account exists).
 5. Choose an AI provider and paste an API key (stored encrypted on the phone only).
 6. Optional: connect their AI chat app to Supabase MCP (guide with copy-paste config for Claude and Codex, scoped to their project with `project_ref`).
 

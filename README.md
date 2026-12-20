@@ -19,11 +19,12 @@ Your data is yours: it lives in **your own free Supabase project**. The app has 
 
 The app walks you through this, but here it is in full:
 
-1. **Create a Supabase project.** Sign up at [supabase.com](https://supabase.com) (the free plan is plenty) and create a new project. Any name and region works.
-2. **Create the Breadbox tables.** In your project open **SQL Editor → New query**, paste the whole of [`supabase/setup.sql`](supabase/setup.sql) (the app can also copy it for you), and press **Run**. It's safe to run again later; that's also how you upgrade.
-3. **Connect the app.** In Supabase open **Project Settings → API keys** (or the **Connect** button) and copy the **Project URL** and the **publishable (anon) key** into the app.
-4. **Lock your database.** Create the one account that can open it. After that first account, the setup script blocks any further sign‑ups. Tip: to skip the confirmation email, turn off **Confirm email** in *Authentication → Sign In / Providers* first.
-5. **Pick an AI** for photo recognition and paste its API key. Keys are stored encrypted on your phone only and are sent only to that provider.
+1. **Create a Supabase project.** Sign up at [supabase.com](https://supabase.com) (the free plan is plenty) and create a new project. Any name works; pick the region closest to you. Save the database password somewhere safe (the app never needs it).
+2. **Optional: skip the confirmation email.** In *Authentication → Sign In / Providers → Email*, turn off **Confirm email** and save. Leave **Enable Email provider** and **Allow new users to sign up** *on*: the app needs them to create your account.
+3. **Create the Breadbox tables.** In your project open **SQL Editor → New query**, paste the whole of [`supabase/setup.sql`](supabase/setup.sql) (the app can also copy it for you), and press **Run**. Supabase warns that the query has *destructive operations*: that's expected (it only replaces its own old rules), press **Run query**. You should see *Success. No rows returned*. It's safe to run again later; that's also how you upgrade.
+4. **Connect the app.** In Supabase press the **Connect** button at the top (or open **Project Settings → API Keys**) and copy the **Project URL** (`https://….supabase.co`) and the **publishable key** (`sb_publishable_…`) into the app. Never use the secret key.
+5. **Pick an AI** for photo recognition and paste its API key (you can skip this and do it later in Settings). Keys are stored encrypted on your phone only and are sent only to that provider.
+6. **Lock your database.** Create the one account that can open it (password at least 8 characters). After that first account, the setup script blocks any further sign‑ups, so use an email and password you'll remember.
 
 | Provider | Where to get a key | Default model |
 | --- | --- | --- |
@@ -34,6 +35,24 @@ The app walks you through this, but here it is in full:
 | Custom | any OpenAI‑compatible `/chat/completions` endpoint whose model accepts images | — |
 
 You can change the model name in Settings at any time.
+
+### Troubleshooting setup
+
+- **The SQL Editor keeps saying "running" for minutes.** The script normally finishes in seconds; sometimes the editor page just doesn't update. Open a new query tab and run this check:
+
+  ```sql
+  select
+    (select count(*) from information_schema.tables where table_schema = 'public'
+       and table_name in ('breadbox_meta','categories','parts','projects','project_parts','change_log')) as tables_6,
+    (select value from public.breadbox_meta where key = 'schema_version') as schema_version,
+    (select count(*) from storage.buckets where id = 'part-photos') as photo_bucket_1,
+    (select count(*) from pg_trigger where tgname = 'bb_single_owner') as owner_lock_1;
+  ```
+
+  `6, 1, 1, 1` means everything is in place. An error like *relation does not exist* means it didn't run: refresh the page and run the script again (it runs all-or-nothing, so a failed run leaves nothing half done).
+- **"Email signups are disabled" / "Signups not allowed".** In *Authentication → Sign In / Providers*, turn on **Allow new users to sign up**, and under **Email** turn on **Enable Email provider**. Save and try again.
+- **"This database already has its owner account".** The database already has its one account. Use **I already have an account** and sign in with it.
+- **The app can't connect.** Check that you copied the *Project URL* (not the dashboard address) and the *publishable* key, and that the project isn't paused.
 
 ## Brainstorm with your AI chat
 

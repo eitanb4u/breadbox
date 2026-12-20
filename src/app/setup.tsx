@@ -87,7 +87,11 @@ export default function SetupScreen() {
       // on success the app opens by itself (the router guard switches to the tabs)
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      if (/database error saving new user|already registered|signups? not allowed/i.test(msg)) fail(t('setup.signupBlocked'));
+      const code = (e as { code?: unknown } | null)?.code;
+      // Supabase auth settings switched off (Authentication → Sign In / Providers)
+      if (code === 'email_provider_disabled' || code === 'signup_disabled' || /email (signups|logins) are disabled|signups? not allowed/i.test(msg)) {
+        fail(t('setup.signupsOff'));
+      } else if (/database error saving new user|already registered/i.test(msg)) fail(t('setup.signupBlocked'));
       else if (/invalid login credentials/i.test(msg)) fail(t('setup.wrongPassword'));
       else if (/email not confirmed/i.test(msg)) fail(t('setup.confirmEmail'));
       else if (/network|fetch/i.test(msg)) fail(t('errors.network'));
@@ -146,7 +150,7 @@ export default function SetupScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 }}>
           {index > 0 ? <IconButton icon={<BackIcon />} label={t('common.back')} onPress={() => go(ORDER[index - 1])} /> : null}
           <View style={{ flex: 1, flexDirection: 'row', gap: 6, justifyContent: 'flex-end' }}>
-            {ORDER.slice(1).map((s, i) => (
+            {index > 0 && ORDER.slice(1).map((s, i) => (
               <Led key={s} size={10} color={i + 1 < index ? colors.ledGreen : i + 1 === index ? colors.ledAmber : colors.boardHole} />
             ))}
           </View>

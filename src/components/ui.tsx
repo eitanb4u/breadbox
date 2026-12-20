@@ -274,7 +274,13 @@ export function Segmented<V extends string>({ options, value, onChange }: { opti
         const on = o.value === value;
         return (
           <Bouncy key={o.value} squash={0.96} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => onChange(o.value)} style={[s.segmentItem, on && s.segmentOn]}>
-            <Text style={[s.segmentText, on && { fontFamily: fonts.bodyMedium, color: colors.ink }]}>{o.label}</Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+              style={[s.segmentText, on && { fontFamily: fonts.bodyMedium, color: colors.ink }]}>
+              {o.label}
+            </Text>
           </Bouncy>
         );
       })}
@@ -453,7 +459,7 @@ export const s = StyleSheet.create({
   chipDot: { width: 10, height: 10, borderRadius: 5 },
   chipText: { fontFamily: fonts.body, fontSize: 14, color: colors.ink },
   segment: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.lg, backgroundColor: colors.segment },
-  segmentItem: { flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  segmentItem: { flex: 1, minHeight: 44, paddingHorizontal: 6, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   segmentOn: { backgroundColor: colors.card, borderBottomWidth: 2, borderBottomColor: '#D8CAB0' },
   segmentText: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft },
   header: {
