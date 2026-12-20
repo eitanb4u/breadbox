@@ -1,6 +1,10 @@
 # Breadbox
 
+![Breadbox: every electronics part you own, on one cozy breadboard](docs/images/hero.png)
+
 A cozy Android app for keeping track of your electronics parts: microcontrollers, displays, sensors, motors, passives, all of it.
+
+**[⬇ Download the latest APK](https://github.com/eitanb4u/breadbox/releases/latest)** · Android 7.0+ · free and open source
 
 - **Snap a photo, get the part.** An AI of your choice (DeepSeek, Claude, OpenAI, Gemini, or any OpenAI‑compatible API) identifies the part, suggests the name, category and specs, and you edit before saving.
 - **Projects that reserve parts.** Link parts to projects. Ideas reserve nothing; *Building* and *Finished* projects reserve their parts, so you always see what's really free.
@@ -9,6 +13,21 @@ A cozy Android app for keeping track of your electronics parts: microcontrollers
 - English and Hebrew (right‑to‑left).
 
 Your data is yours: it lives in **your own free Supabase project**. The app has no server and the author can't see anything.
+
+<p align="center">
+  <img src="docs/images/shot-scan.png" width="19%" alt="Scan a part: the AI fills in name, category and specs">
+  <img src="docs/images/shot-parts.png" width="19%" alt="Parts list with what's free and what's reserved">
+  <img src="docs/images/shot-project.png" width="19%" alt="A project reserving its parts">
+  <img src="docs/images/shot-ai.png" width="19%" alt="An AI chat suggesting a project from your inventory">
+  <img src="docs/images/shot-hebrew.png" width="19%" alt="The app in Hebrew, right to left">
+</p>
+
+<p align="center">
+  <a href="docs/media/breadbox-ad.mp4"><img src="docs/media/breadbox-ad-preview.gif" width="240" alt="20-second Breadbox video"></a><br>
+  <sub>▶ <a href="docs/media/breadbox-ad.mp4">Watch the 20-second video (MP4)</a></sub>
+</p>
+
+<sub>Pictures show sample parts. They are drawn from the app's own design (colors, fonts, icons, layout); `npm run promo:images` and `npm run promo:video` rebuild them.</sub>
 
 ## Install
 

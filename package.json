@@ -65,7 +65,9 @@
     "typecheck": "tsc --noEmit",
     "embed-sql": "node scripts/embed-sql.mjs",
     "test:db": "node --test \"tests/db/*.test.mjs\"",
-    "check": "node scripts/embed-sql.mjs --check && tsc --noEmit && node --test \"tests/db/*.test.mjs\""
+    "check": "node scripts/embed-sql.mjs --check && tsc --noEmit && node --test \"tests/db/*.test.mjs\"",
+    "promo:images": "node promo/make-promo.mjs",
+    "promo:video": "node promo/make-video.mjs"
   },
   "private": true
 }

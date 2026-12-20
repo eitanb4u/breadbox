@@ -51,3 +51,6 @@ example
 
 # personal assistant instructions (local only)
 CLAUDE.md
+
+# promo renders (HTML and test frames)
+promo/build/
